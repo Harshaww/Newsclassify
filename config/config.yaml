@@ -1,0 +1,63 @@
+gcp:
+  project_id: <YOUR_GCP_PROJECT_ID>
+  region: <YOUR_GCP_REGION>
+  bq_source_table: <YOUR_GCP_PROJECT_ID>.<YOUR_BQ_DATASET>.raw_articles
+  gcs_bucket: <YOUR_GCS_BUCKET>
+  raw_prefix: raw/articles
+  processed_prefix: processed/articles
+
+data:
+  processed_uri: gs://<YOUR_GCS_BUCKET>/processed/articles
+  max_length: 256
+  min_body_chars: 200
+  lookback_days: 540
+
+labels:
+  - politics
+  - business
+  - technology
+  - science
+  - health
+  - sports
+  - entertainment
+  - world
+  - climate
+  - education
+  - crime_justice
+  - real_estate
+  - personal_finance
+  - travel
+  - food
+
+model:
+  base_checkpoint: distilbert-base-uncased
+  dropout: 0.2
+  class_weighting: true
+  weight_cap: 10.0
+
+training:
+  batch_size: 32
+  epochs: 4
+  lr: 0.00003
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  seed: 42
+
+tuning:
+  trials: 20
+  lr_range: [0.000005, 0.0001]
+  batch_sizes: [16, 32, 64]
+  dropout_range: [0.1, 0.3]
+  epochs_per_trial: 2
+
+mlflow:
+  tracking_uri: <YOUR_MLFLOW_TRACKING_URI>
+  experiment: news-multilabel
+  artifact_root: gs://<YOUR_GCS_BUCKET>/mlflow-artifacts
+  registered_model: news-domain-classifier
+
+serving:
+  model_alias: production
+  max_batch_size: 64
+  default_threshold: 0.5
